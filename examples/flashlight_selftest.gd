@@ -5,7 +5,7 @@ extends Node3D
 ## aborts a section and not the run.
 
 const EXPECTED_SECTIONS := 7
-const EXPECTED_CHECKS := 79
+const EXPECTED_CHECKS := 82
 
 var _passed := 0
 var _failed := 0
@@ -198,6 +198,16 @@ func _replication() -> void:
 	_check(audio.played.size() == 3 and audio.played[2] == &"flashlight_on" and audio.calls[2]["at"] == Vector3(1, 2, 3), "a remote player's switch is heard once, in 3D where they stand", str(audio.played))
 	crowd.set_lit(7, false)
 	_check(audio.played.size() == 4 and audio.played[3] == &"flashlight_off", "and so is theirs going off")
+	# A still beam is not rewritten, a moved or turned one is, and one whose light came on after its first place is placed.
+	crowd.set_lit(7, true)
+	var spot: SpotLight3D = crowd._beams[7]
+	crowd.place(7, Vector3(1, 2, 3), Vector3.FORWARD)
+	crowd.place(7, Vector3(1, 2, 3), Vector3.FORWARD)
+	_check(spot.global_position.is_equal_approx(Vector3(1, 2, 3)), "a beam placed first with its light already on is positioned")
+	crowd.place(7, Vector3(4, 2, 3), Vector3.FORWARD)
+	_check(spot.global_position.is_equal_approx(Vector3(4, 2, 3)), "a beam that moved is moved")
+	crowd.place(7, Vector3(4, 2, 3), Vector3.RIGHT)
+	_check(spot.global_transform.basis.z.is_equal_approx(-Vector3.RIGHT), "and one that turned is turned")
 	crowd.queue_free()
 	_sections += 1
 

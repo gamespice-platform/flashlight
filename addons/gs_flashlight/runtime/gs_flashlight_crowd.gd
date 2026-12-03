@@ -14,6 +14,7 @@ extends Node3D
 var _beams: Dictionary = {}
 var _lit: Dictionary = {}
 var _origins: Dictionary = {}
+var _aims: Dictionary[Variant, Vector3] = {}
 var _viewer := Vector3.ZERO
 var _left := 0.0
 var _audio: Object = null
@@ -42,10 +43,14 @@ func set_lit(key: Variant, lit: bool) -> void:
 
 
 ## Places [param key]'s beam at [param origin] pointing along [param direction].
+## A still beam (same origin and direction as the last call) costs two lookups, not a transform write.
 func place(key: Variant, origin: Vector3, direction: Vector3) -> void:
+	if _origins.get(key, null) == origin and _aims.get(key, null) == direction:
+		return
 	_origins[key] = origin
 	var beam: SpotLight3D = _beams.get(key, null)
 	if beam != null and direction.length_squared() > 0.0001:
+		_aims[key] = direction
 		beam.global_transform = Transform3D(Basis.looking_at(direction.normalized(), Vector3.UP), origin)
 
 
@@ -57,6 +62,7 @@ func remove(key: Variant) -> void:
 	_beams.erase(key)
 	_lit.erase(key)
 	_origins.erase(key)
+	_aims.erase(key)
 
 
 ## Forgets every player not in [param keys].
