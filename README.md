@@ -6,10 +6,26 @@ A GameSpice addon, MIT licensed, built with Claude Code and tested headless by `
 
 GameSpice Lighting describes a world's lighting as a document. A flashlight is carried, switched and replicated, so it is a small addon of its own.
 
-## Install
+## Install / Getting started
 
 1. Copy `addons/gs_flashlight/` and `addons/gs_core/` into your project.
 2. Enable gs-flashlight in *Project > Project Settings > Plugins*.
+
+```bash
+git clone https://github.com/gamespice-platform/flashlight
+cp -r flashlight/addons/gs_flashlight your-project/addons/   # then enable the plugin
+```
+
+## What it does
+
+| Class | What it does |
+| --- | --- |
+| `GSFlashlight` | One player's flashlight: the on/off state, the battery and the local beam. |
+| `GSFlashlightBeam` | Builds and styles the SpotLight3D every flashlight draws: one place, so a local and a remote beam match. |
+| `GSFlashlightClick` | The switch click, shared by the local light and the crowd: one place decides the id, the level and the jitter. |
+| `GSFlashlightConfig` | e any config: a game binds it with GSGameConfigBinder (kind `flashlight`) for cvars and the workbench; `cfg/addon/gs_flashlight/*.yml`, `GS_FLASHLIGHT_*` and `--flashlight-*` layer over these defaults. |
+| `GSFlashlightCrowd` | The beams of everyone else, cheap for a crowd. |
+| `GSFlashlightRules` | Pure decisions, so a server and a client agree and a suite can ask them without a scene. |
 
 ## Quick start
 
