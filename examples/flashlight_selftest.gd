@@ -4,7 +4,7 @@ extends Node3D
 ## Counts sections run to their last line as well as checks, because a script error
 ## aborts a section and not the run.
 
-const EXPECTED_SECTIONS := 8
+const EXPECTED_SECTIONS := 9
 const EXPECTED_CHECKS := 85
 
 var _passed := 0
@@ -21,6 +21,7 @@ func _ready() -> void:
 	_replication()
 	_crowd()
 	_native_crowd()
+	_overridden_crowd()
 	_layers()
 	print("")
 	_check(_sections == EXPECTED_SECTIONS, "every section ran to its last line (%d of %d)" % [_sections, EXPECTED_SECTIONS])
@@ -259,6 +260,26 @@ func _crowd() -> void:
 	crowd.set_lit(1, true)
 	crowd.rank()
 	_check(crowd.describe()["tracked"] == 3, "a player removed is forgotten")
+	_sections += 1
+
+
+class CountedCrowd extends GSFlashlightCrowd:
+	var ranked := 0
+
+	func rank() -> void:
+		ranked += 1
+		super()
+
+
+# A game's own rank is called with the native class on.
+func _overridden_crowd() -> void:
+	var crowd := CountedCrowd.new()
+	add_child(crowd)
+	crowd.set_lit(1, true)
+	crowd.place(1, Vector3.ONE, Vector3.FORWARD)
+	crowd.rank()
+	_check(crowd._native == null and crowd.ranked > 0, "an overridden rank runs, on the script loops", str(crowd.ranked))
+	crowd.free()
 	_sections += 1
 
 

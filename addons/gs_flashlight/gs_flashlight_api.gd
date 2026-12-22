@@ -4,5 +4,6 @@ extends RefCounted
 
 # 1: GSFlashlight, GSFlashlightConfig, GSFlashlightBeam, GSFlashlightCrowd, GSFlashlightRules.
 # 2: GSFlashlightCrowd.beam_ids and place_beams, and its loops in GameSpice Sim's GSSimFlashCrowd when that is loaded.
-const LEVEL := 2
+# 3: GSFlashlightCrowd.HOOKS: a subclass overriding one of them runs the script loops. Needs GameSpice Core 68.
+const LEVEL := 3
 const OLDEST := 1

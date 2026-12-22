@@ -84,6 +84,8 @@ To replace them, add your own defs with those ids before the stock is added (`ad
 
 Only the local beam and the nearest `shadow_beams` others cast shadows. Only the nearest `remote_beams` inside `remote_range` are drawn. The ranking runs four times a second (`rank_interval` on the crowd). To place many beams in one call, keep `beam_ids(keys)` and pass it to `place_beams`; it is empty without GameSpice Sim, and then call `place` for each.
 
+With GameSpice Sim loaded, `GSFlashlightCrowd` places and ranks its beams in Rust. A subclass that overrides `place` or `rank` runs the script loops instead, and the log says so; every other override and all of `GSFlashlightConfig` work on both. `GSFlashlightCrowd.native_crowd = false` selects the script by hand.
+
 ## Test
 
 ```bash

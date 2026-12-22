@@ -7,6 +7,8 @@ extends Node3D
 
 ## GameSpice Sim's class for [method place] and [method rank]; without it the script loops run.
 const NATIVE_CLASS := &"GSSimFlashCrowd"
+## What the native class does itself: a subclass overriding one keeps the script loops.
+const HOOKS: PackedStringArray = ["place", "rank"]
 
 ## Off: every crowd made from here on runs the script loops.
 static var native_crowd := true
@@ -49,7 +51,8 @@ func set_lit(key: Variant, lit: bool) -> void:
 		var beam := GSFlashlightBeam.make(config, false, config.remote_energy_scale)
 		beam.visible = false
 		add_child(beam)
-		if _native == null and _beams.is_empty() and native_crowd and ClassDB.class_exists(NATIVE_CLASS):
+		if _native == null and _beams.is_empty() and native_crowd and ClassDB.class_exists(NATIVE_CLASS) \
+				and not GSNativeHooks.overridden(self, GSFlashlightCrowd, HOOKS, "flashlight crowd"):
 			_native = ClassDB.instantiate(NATIVE_CLASS)
 		_beams[key] = beam
 		if _native != null:
