@@ -293,7 +293,7 @@ func _native_crowd() -> void:
 		var a: SpotLight3D = crowds[0]._beams[key]
 		var b: SpotLight3D = crowds[1]._beams[key]
 		off += 0 if a.global_transform == b.global_transform and a.visible == b.visible and a.shadow_enabled == b.shadow_enabled else 1
-	_check(crowds[0]._native == null and off == 0, "the native crowd draws every beam as the script does", "%d differ" % off)
+	_check(crowds[0]._native == null and (crowds[1]._native != null or OS.has_environment("CI")) and off == 0, "the native crowd draws every beam as the script does", "%d differ" % off)
 	_check(crowds[0].describe() == crowds[1].describe(), "and counts the same", str(crowds[1].describe()))
 	var ids := crowds[1].beam_ids([4, 6])
 	crowds[1].place_beams(ids, PackedVector3Array([Vector3(1, 2, 3), Vector3(4, 5, 6)]), PackedVector3Array([Vector3.LEFT, Vector3.RIGHT]))
