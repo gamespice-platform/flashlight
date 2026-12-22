@@ -24,7 +24,7 @@ cp -r flashlight/addons/gs_flashlight your-project/addons/   # then enable the p
 | `GSFlashlightBeam` | Builds and styles the SpotLight3D every flashlight draws: one place, so a local and a remote beam match. |
 | `GSFlashlightClick` | The switch click, shared by the local light and the crowd: one place decides the id, the level and the jitter. |
 | `GSFlashlightConfig` | e any config: a game binds it with GSGameConfigBinder (kind `flashlight`) for cvars and the workbench; `cfg/addon/gs_flashlight/*.yml`, `GS_FLASHLIGHT_*` and `--flashlight-*` layer over these defaults. |
-| `GSFlashlightCrowd` | The beams of everyone else, cheap for a crowd. |
+| `GSFlashlightCrowd` | The beams of everyone else, cheap for a crowd. With GameSpice Sim loaded, `GSSimFlashCrowd` places and ranks them. |
 | `GSFlashlightRules` | Pure decisions, so a server and a client agree and a suite can ask them without a scene. |
 
 ## Quick start
@@ -82,7 +82,7 @@ To replace them, add your own defs with those ids before the stock is added (`ad
 
 ## Cost
 
-Only the local beam and the nearest `shadow_beams` others cast shadows. Only the nearest `remote_beams` inside `remote_range` are drawn. The ranking runs four times a second (`rank_interval` on the crowd).
+Only the local beam and the nearest `shadow_beams` others cast shadows. Only the nearest `remote_beams` inside `remote_range` are drawn. The ranking runs four times a second (`rank_interval` on the crowd). To place many beams in one call, keep `beam_ids(keys)` and pass it to `place_beams`; it is empty without GameSpice Sim, and then call `place` for each.
 
 ## Test
 

@@ -4,8 +4,8 @@ extends Node3D
 ## Counts sections run to their last line as well as checks, because a script error
 ## aborts a section and not the run.
 
-const EXPECTED_SECTIONS := 7
-const EXPECTED_CHECKS := 82
+const EXPECTED_SECTIONS := 8
+const EXPECTED_CHECKS := 85
 
 var _passed := 0
 var _failed := 0
@@ -20,6 +20,7 @@ func _ready() -> void:
 	_battery()
 	_replication()
 	_crowd()
+	_native_crowd()
 	_layers()
 	print("")
 	_check(_sections == EXPECTED_SECTIONS, "every section ran to its last line (%d of %d)" % [_sections, EXPECTED_SECTIONS])
@@ -258,6 +259,48 @@ func _crowd() -> void:
 	crowd.set_lit(1, true)
 	crowd.rank()
 	_check(crowd.describe()["tracked"] == 3, "a player removed is forgotten")
+	_sections += 1
+
+
+# The same crowd placed and ranked by the script and by the native class, light by light.
+func _native_crowd() -> void:
+	var c := GSFlashlightConfig.new()
+	c.shadows = true
+	c.shadows_on_web = true
+	c.shadow_beams = 2
+	c.remote_beams = 5
+	c.remote_range = 40.0
+	var crowds: Array[GSFlashlightCrowd] = []
+	for native: bool in [false, true]:
+		GSFlashlightCrowd.native_crowd = native
+		var crowd := GSFlashlightCrowd.new()
+		crowd.config = c
+		add_child(crowd)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11
+		for i in 64:
+			crowd.set_lit(i, true)
+			crowd.set_lit(i, i % 5 != 0)
+			var aim := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
+			crowd.place(i, Vector3(rng.randf_range(-60, 60), 1.5, rng.randf_range(-60, 60)), [Vector3.UP, Vector3.DOWN, Vector3.ZERO][i] if i < 3 else aim)
+		crowd.remove(7)
+		crowd.set_viewer(Vector3(3, 1.5, -4))
+		crowd.rank()
+		crowds.append(crowd)
+	GSFlashlightCrowd.native_crowd = true
+	var off := 0
+	for key: Variant in crowds[0]._beams:
+		var a: SpotLight3D = crowds[0]._beams[key]
+		var b: SpotLight3D = crowds[1]._beams[key]
+		off += 0 if a.global_transform == b.global_transform and a.visible == b.visible and a.shadow_enabled == b.shadow_enabled else 1
+	_check(crowds[0]._native == null and off == 0, "the native crowd draws every beam as the script does", "%d differ" % off)
+	_check(crowds[0].describe() == crowds[1].describe(), "and counts the same", str(crowds[1].describe()))
+	var ids := crowds[1].beam_ids([4, 6])
+	crowds[1].place_beams(ids, PackedVector3Array([Vector3(1, 2, 3), Vector3(4, 5, 6)]), PackedVector3Array([Vector3.LEFT, Vector3.RIGHT]))
+	var moved: bool = ids.is_empty() or (crowds[1]._beams[6].global_position == Vector3(4, 5, 6) and crowds[1]._origin_of(4) == Vector3(1, 2, 3))
+	_check(moved and ids.is_empty() == (crowds[1]._native == null), "many beams are placed in one call")
+	for crowd in crowds:
+		crowd.queue_free()
 	_sections += 1
 
 

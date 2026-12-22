@@ -7,7 +7,7 @@ A player-carried, replicated spot light. Read the family [CLAUDE.md](../../CLAUD
 | `core/gs_flashlight_config.gd` | `GSFlashlightConfig`: every tunable, `from_files()`, `local_shadows()` (platform rule) |
 | `core/gs_flashlight_rules.gd` | pure decisions: allowed map, dark map, start state, battery step, flicker, nearest N |
 | `runtime/gs_flashlight.gd` | `GSFlashlight`: state, battery, local beam, click; authoritative or a client that asks |
-| `runtime/gs_flashlight_crowd.gd` | `GSFlashlightCrowd`: everyone else's beams, ranked by distance |
+| `runtime/gs_flashlight_crowd.gd` | `GSFlashlightCrowd`: everyone else's beams, ranked by distance; GameSpice Sim's `GSSimFlashCrowd` does it when loaded (reached through ClassDB, never required) |
 | `runtime/gs_flashlight_beam.gd` | the one place a beam is built and styled |
 | `examples/flashlight_selftest.tscn` | the suite (7 sections, 77 checks); `flashlight_demo.tscn` and `tools/screenshot.sh` render a frame |
 
