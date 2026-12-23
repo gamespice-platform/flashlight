@@ -5,7 +5,7 @@ extends Node3D
 ## aborts a section and not the run.
 
 const EXPECTED_SECTIONS := 9
-const EXPECTED_CHECKS := 85
+const EXPECTED_CHECKS := 86
 
 var _passed := 0
 var _failed := 0
