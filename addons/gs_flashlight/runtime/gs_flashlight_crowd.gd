@@ -24,10 +24,9 @@ var _left := 0.0
 var _audio: Object = null
 var _shadow_count := 0
 var _drawn_count := 0
-## The native crowd, made with the first beam, and each beam's id in it by key.
-var _native: RefCounted = null
-var _asked := false
-var _places_itself := false
+## The native crowd, and each beam's id in it by key.
+var _native: RefCounted = GSNativeHooks.make(NATIVE_CLASS, "other players' beams are not drawn")
+var _places_itself: bool = GSNativeHooks.overridden(self, GSFlashlightCrowd, HOOKS, "flashlight crowd")
 var _ids: Dictionary[Variant, int] = {}
 
 
@@ -49,22 +48,10 @@ func set_lit(key: Variant, lit: bool) -> void:
 		var beam := GSFlashlightBeam.make(config, false, config.remote_energy_scale)
 		beam.visible = false
 		add_child(beam)
-		_ask_native()
 		_beams[key] = beam
 		if _native != null:
 			_ids[key] = _native.call(&"add", beam, true, _origins.has(key), _origins.get(key, Vector3.ZERO))  # perf-lint: allow dynamic_call optional native class
 		_left = 0.0
-
-
-func _ask_native() -> void:
-	if _asked:
-		return
-	_asked = true
-	_places_itself = GSNativeHooks.overridden(self, GSFlashlightCrowd, HOOKS, "flashlight crowd")
-	if ClassDB.class_exists(NATIVE_CLASS):
-		_native = ClassDB.instantiate(NATIVE_CLASS)
-	else:
-		push_error("GameSpice Flashlight needs GameSpice Sim (%s): other players' beams are not drawn." % NATIVE_CLASS)
 
 
 # Where a player was last placed, by either way of placing them.

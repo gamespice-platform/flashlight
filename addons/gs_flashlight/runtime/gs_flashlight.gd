@@ -105,21 +105,19 @@ func describe() -> Dictionary:
 
 
 ## Steps this light by [param delta] seconds by hand; the frame steps every light by itself.
+# native-twin: GSSimFlashlightWalk.step_one
 func advance(delta: float) -> void:
 	if _walk != null:
-		_walk.call(&"step_one", self, delta)  # perf-lint: allow dynamic_call (gs-sim is asked by name)
+		_walk.step_one(self, delta)
 
 
 # The battery, the flicker and the beam's energy are GameSpice Sim's, one walk over every light a frame.
+# native-twin: GSSimFlashlightWalk.add
 func _join_walk() -> void:
 	if _walk == null:
 		_walk = GSNativeHooks.make(&"GSSimFlashlightWalk", "a flashlight's battery does not drain or flicker")
-	if _walk == null:
-		return
-	_walk.call(&"add", self)
-	var step := Callable(_walk, &"step")
-	if not get_tree().process_frame.is_connected(step):
-		get_tree().process_frame.connect(step)
+	if _walk != null:
+		_walk.add(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
