@@ -66,9 +66,6 @@ func _rules() -> void:
 	_check(not GSFlashlightRules.start_on(c, "b", 0.0), "a disallowed map never starts on")
 	c.enabled = false
 	_check(not GSFlashlightRules.allowed_on(c, "a"), "disabled is allowed nowhere")
-	var near := GSFlashlightRules.nearest(PackedFloat32Array([5.0, 1.0, 3.0, 9.0]), 2)
-	_check(near.size() == 2 and near[0] == 1 and near[1] == 2, "nearest picks the two smallest", str(near))
-	_check(GSFlashlightRules.nearest(PackedFloat32Array([1.0]), 0).is_empty(), "nearest of zero is none")
 	_sections += 1
 
 
@@ -278,12 +275,12 @@ func _overridden_crowd() -> void:
 	crowd.set_lit(1, true)
 	crowd.place(1, Vector3.ONE, Vector3.FORWARD)
 	crowd.rank()
-	_check(crowd._native == null and crowd.ranked > 0, "an overridden rank runs, on the script loops", str(crowd.ranked))
+	_check(crowd.ranked > 0 and crowd.beam_ids([1]).size() == 1, "an overridden rank runs, and the beams are still placed in one call", str(crowd.ranked))
 	crowd.free()
 	_sections += 1
 
 
-# The same crowd placed and ranked by the script and by the native class, light by light.
+# A crowd of 64 against its rule worked out here: the nearest lit five are drawn, the nearest two cast shadows.
 func _native_crowd() -> void:
 	var c := GSFlashlightConfig.new()
 	c.shadows = true
@@ -291,37 +288,37 @@ func _native_crowd() -> void:
 	c.shadow_beams = 2
 	c.remote_beams = 5
 	c.remote_range = 40.0
-	var crowds: Array[GSFlashlightCrowd] = []
-	for native: bool in [false, true]:
-		GSFlashlightCrowd.native_crowd = native
-		var crowd := GSFlashlightCrowd.new()
-		crowd.config = c
-		add_child(crowd)
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 11
-		for i in 64:
-			crowd.set_lit(i, true)
-			crowd.set_lit(i, i % 5 != 0)
-			var aim := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
-			crowd.place(i, Vector3(rng.randf_range(-60, 60), 1.5, rng.randf_range(-60, 60)), [Vector3.UP, Vector3.DOWN, Vector3.ZERO][i] if i < 3 else aim)
-		crowd.remove(7)
-		crowd.set_viewer(Vector3(3, 1.5, -4))
-		crowd.rank()
-		crowds.append(crowd)
-	GSFlashlightCrowd.native_crowd = true
+	var crowd := GSFlashlightCrowd.new()
+	crowd.config = c
+	add_child(crowd)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var viewer := Vector3(3, 1.5, -4)
+	var near: Array[Vector2] = []
+	for i in 64:
+		var lit := i % 5 != 0
+		crowd.set_lit(i, true)
+		crowd.set_lit(i, lit)
+		var at := Vector3(rng.randf_range(-60, 60), 1.5, rng.randf_range(-60, 60))
+		var aim := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))
+		crowd.place(i, at, [Vector3.UP, Vector3.DOWN, Vector3.ZERO][i] if i < 3 else aim)
+		if lit and i != 7 and viewer.distance_to(at) <= c.remote_range:
+			near.append(Vector2(viewer.distance_to(at), i))
+	crowd.remove(7)
+	crowd.set_viewer(viewer)
+	crowd.rank()
+	near.sort()
 	var off := 0
-	for key: Variant in crowds[0]._beams:
-		var a: SpotLight3D = crowds[0]._beams[key]
-		var b: SpotLight3D = crowds[1]._beams[key]
-		off += 0 if a.global_transform == b.global_transform and a.visible == b.visible and a.shadow_enabled == b.shadow_enabled else 1
-	_check(crowds[0]._native == null and (crowds[1]._native != null or OS.has_environment("CI")) and off == 0, "the native crowd draws every beam as the script does", "%d differ" % off)
-	_check(crowds[0].describe() == crowds[1].describe(), "and counts the same", str(crowds[1].describe()))
-	var ids := crowds[1].beam_ids([4, 6])
-	crowds[1].place_beams(ids, PackedVector3Array([Vector3(1, 2, 3), Vector3(4, 5, 6)]), PackedVector3Array([Vector3.LEFT, Vector3.RIGHT]))
-	var moved: bool = ids.is_empty() or (crowds[1]._beams[6].global_position == Vector3(4, 5, 6) and crowds[1]._origin_of(4) == Vector3(1, 2, 3))
-	_check(moved and ids.is_empty() == (crowds[1]._native == null), "many beams are placed in one call")
-	for crowd in crowds:
-		crowd.queue_free()
+	for key: Variant in crowd._beams:
+		var beam: SpotLight3D = crowd._beams[key]
+		var place := near.find_custom(func(row: Vector2) -> bool: return int(row.y) == int(key))
+		off += 0 if beam.visible == (place >= 0 and place < 5) and beam.shadow_enabled == (place >= 0 and place < 2) else 1
+	_check(crowd._native != null and off == 0, "the nearest beams are the ones drawn", "%d differ" % off)
+	var ids := crowd.beam_ids([4, 6])
+	crowd.place_beams(ids, PackedVector3Array([Vector3(1, 2, 3), Vector3(4, 5, 6)]), PackedVector3Array([Vector3.LEFT, Vector3.RIGHT]))
+	var moved: bool = ids.size() == 2 and crowd._beams[6].global_position == Vector3(4, 5, 6) and crowd._origin_of(4) == Vector3(1, 2, 3)
+	_check(moved, "many beams are placed in one call")
+	crowd.queue_free()
 	_sections += 1
 
 

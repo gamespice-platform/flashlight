@@ -47,13 +47,3 @@ static func flicker(cfg: GSFlashlightConfig, charge: float, time: float) -> floa
 		return 1.0
 	var weak := charge / maxf(cfg.flicker_below, 0.0001)
 	return lerpf(0.25, 1.0, weak) * (0.65 + 0.35 * absf(sin(time * 31.0)))
-
-
-## The indices of [param distances] that cast shadows: the [param count] smallest.
-static func nearest(distances: PackedFloat32Array, count: int) -> PackedInt32Array:
-	var order: Array = range(distances.size())
-	order.sort_custom(func(a: int, b: int) -> bool: return distances[a] < distances[b])
-	var out := PackedInt32Array()
-	for i in mini(count, order.size()):
-		out.append(order[i])
-	return out
