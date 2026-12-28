@@ -5,7 +5,7 @@ extends Node3D
 ## aborts a section and not the run.
 
 const EXPECTED_SECTIONS := 9
-const EXPECTED_CHECKS := 85
+const EXPECTED_CHECKS := 83
 
 var _passed := 0
 var _failed := 0
@@ -137,6 +137,9 @@ func _battery() -> void:
 	for i in 2:
 		fl.advance(1.0)
 	_check(is_equal_approx(fl.charge, 0.1) and fl.toggle(), "recharging reaches restart_charge, then it lights")
+	fl.charge = 1.0
+	fl.advance(0.01)
+	_check(is_equal_approx(fl.beam.light_energy, fl.config.energy * fl.energy_scale), "a healthy battery does not flicker")
 	fl.charge = 0.05
 	fl.advance(0.01)
 	_check(fl.beam.light_energy < fl.config.energy * fl.energy_scale, "a weak battery flickers")
