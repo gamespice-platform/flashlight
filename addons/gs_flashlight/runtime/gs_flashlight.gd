@@ -38,7 +38,8 @@ var beam: SpotLight3D = null
 var energy_scale: float = 1.0
 
 var _audio: Object = null
-var _time := 0.0
+
+static var _walk: RefCounted = null
 
 
 func _ready() -> void:
@@ -54,6 +55,7 @@ func _ready() -> void:
 		beam.visible = on
 	if audio != null:
 		_audio = audio.resolve_or_null(self, CHANNEL)
+	_join_walk()
 
 
 ## Starts a map: whether the light works there and whether it begins on.
@@ -102,15 +104,22 @@ func describe() -> Dictionary:
 	return {"on": on, "charge": snappedf(charge, 0.01), "allowed": allowed, "authoritative": authoritative, "beam": beam != null}
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	if authoritative and config.battery:
-		charge = GSFlashlightRules.step_charge(config, charge, on, delta)
-		if on and charge <= 0.0:
-			_apply(false, true)
-			depleted.emit()
-	if beam != null and on:
-		beam.light_energy = config.energy * energy_scale * GSFlashlightRules.flicker(config, charge, _time)
+## Steps this light by [param delta] seconds by hand; the frame steps every light by itself.
+func advance(delta: float) -> void:
+	if _walk != null:
+		_walk.call(&"step_one", self, delta)  # perf-lint: allow dynamic_call (gs-sim is asked by name)
+
+
+# The battery, the flicker and the beam's energy are GameSpice Sim's, one walk over every light a frame.
+func _join_walk() -> void:
+	if _walk == null:
+		_walk = GSNativeHooks.make(&"GSSimFlashlightWalk", "a flashlight's battery does not drain or flicker")
+	if _walk == null:
+		return
+	_walk.call(&"add", self)
+	var step := Callable(_walk, &"step")
+	if not get_tree().process_frame.is_connected(step):
+		get_tree().process_frame.connect(step)
 
 
 func _unhandled_input(event: InputEvent) -> void:

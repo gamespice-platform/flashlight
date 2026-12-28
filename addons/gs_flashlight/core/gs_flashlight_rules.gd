@@ -39,11 +39,3 @@ static func step_charge(cfg: GSFlashlightConfig, charge: float, on: bool, delta:
 ## Whether a light at [param charge] may be switched on.
 static func can_light(cfg: GSFlashlightConfig, charge: float) -> bool:
 	return cfg.enabled and (not cfg.battery or charge >= maxf(cfg.restart_charge, 0.0001))
-
-
-## The beam's energy scale at [param charge] and [param time]: steady, then a flicker as it dies.
-static func flicker(cfg: GSFlashlightConfig, charge: float, time: float) -> float:
-	if not cfg.battery or charge >= cfg.flicker_below:
-		return 1.0
-	var weak := charge / maxf(cfg.flicker_below, 0.0001)
-	return lerpf(0.25, 1.0, weak) * (0.65 + 0.35 * absf(sin(time * 31.0)))

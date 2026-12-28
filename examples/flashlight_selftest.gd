@@ -5,7 +5,7 @@ extends Node3D
 ## aborts a section and not the run.
 
 const EXPECTED_SECTIONS := 9
-const EXPECTED_CHECKS := 86
+const EXPECTED_CHECKS := 85
 
 var _passed := 0
 var _failed := 0
@@ -104,7 +104,7 @@ func _state() -> void:
 	fl.config.allowed_maps = PackedStringArray()
 	fl.begin_map("m", 0.0)
 	fl.energy_scale = 0.5
-	fl._process(0.1)
+	fl.advance(0.1)
 	_check(is_equal_approx(fl.beam.light_energy, fl.config.energy * 0.5), "a game's energy_scale dims the beam")
 	fl.config.range_m = 12.0
 	fl.refresh()
@@ -131,14 +131,15 @@ func _battery() -> void:
 	var dead := []
 	fl.depleted.connect(func() -> void: dead.append(1))
 	for i in 11:
-		fl._process(1.0)
+		fl.advance(1.0)
 	_check(not fl.on and dead.size() == 1 and fl.charge == 0.0, "a battery runs dry in battery_seconds and the light goes out")
 	_check(not fl.toggle(), "a dead battery cannot be lit")
 	for i in 2:
-		fl._process(1.0)
+		fl.advance(1.0)
 	_check(is_equal_approx(fl.charge, 0.1) and fl.toggle(), "recharging reaches restart_charge, then it lights")
-	_check(GSFlashlightRules.flicker(fl.config, 0.5, 1.0) == 1.0, "a healthy battery does not flicker")
-	_check(GSFlashlightRules.flicker(fl.config, 0.05, 1.0) < 1.0, "a weak one does")
+	fl.charge = 0.05
+	fl.advance(0.01)
+	_check(fl.beam.light_energy < fl.config.energy * fl.energy_scale, "a weak battery flickers")
 	var c := GSFlashlightConfig.new()
 	_check(GSFlashlightRules.step_charge(c, 1.0, true, 100.0) == 1.0, "no battery never drains")
 	_sections += 1

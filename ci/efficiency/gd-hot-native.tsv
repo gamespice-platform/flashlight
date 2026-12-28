@@ -6,7 +6,6 @@ addons/gs_flashlight/core/gs_flashlight_config.gd::env_prefix::hot_gdscript	1
 addons/gs_flashlight/core/gs_flashlight_config.gd::local_shadows::hot_gdscript	1
 addons/gs_flashlight/core/gs_flashlight_rules.gd::allowed_on::hot_gdscript	3
 addons/gs_flashlight/core/gs_flashlight_rules.gd::can_light::hot_gdscript	1
-addons/gs_flashlight/core/gs_flashlight_rules.gd::flicker::hot_gdscript	4
 addons/gs_flashlight/core/gs_flashlight_rules.gd::is_dark::hot_gdscript	1
 addons/gs_flashlight/core/gs_flashlight_rules.gd::nearest::hot_gdscript	6
 addons/gs_flashlight/core/gs_flashlight_rules.gd::start_on::hot_gdscript	8
