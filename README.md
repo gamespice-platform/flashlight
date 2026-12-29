@@ -6,6 +6,12 @@ A GameSpice addon, MIT licensed, built with Claude Code and tested headless by `
 
 GameSpice Lighting describes a world's lighting as a document. A flashlight is carried, switched and replicated, so it is a small addon of its own.
 
+## In game
+
+![A player's flashlight and two other players' flashlights lighting a dark test room, with shadows](docs/flashlight-demo.jpg)
+
+The addon's test scene (`examples/flashlight_demo.tscn`): your own beam plus other players' beams, with shadows. Render it with `tools/screenshot.sh out.png`.
+
 ## Install / Getting started
 
 1. Copy `addons/gs_flashlight/` and `addons/gs_core/` into your project.
