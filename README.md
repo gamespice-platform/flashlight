@@ -8,7 +8,7 @@ GameSpice Lighting describes a world's lighting as a document. A flashlight is c
 
 ## In game
 
-![A player's flashlight and two other players' flashlights lighting a dark test room, with shadows](docs/flashlight-demo.jpg)
+![A player's flashlight and two other players' flashlights lighting a dark test room, with shadows](https://raw.githubusercontent.com/gamespice-platform/flashlight/main/docs/flashlight-demo.jpg)
 
 The addon's test scene (`examples/flashlight_demo.tscn`): your own beam plus other players' beams, with shadows. Render it with `tools/screenshot.sh out.png`.
 
