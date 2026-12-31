@@ -1,5 +1,5 @@
 class_name GSFlashlightCrowd
-extends Node3D
+extends GSSimFlashCrowdNode
 
 ## The beams of everyone else, cheap for a crowd.
 ##
@@ -110,26 +110,6 @@ func retain(keys: Array) -> void:
 func refresh() -> void:
 	for beam: SpotLight3D in _beams.values():
 		GSFlashlightBeam.style(beam, config, false, config.remote_energy_scale)
-
-
-## Where the viewer is (their camera), for the ranking.
-func set_viewer(at: Vector3) -> void:
-	_viewer = at
-
-
-func _process(delta: float) -> void:
-	_left -= delta
-	if _left <= 0.0:
-		_left = rank_interval
-		rank()
-
-
-## Ranks the lit beams by distance now: shows the nearest `remote_beams` inside `remote_range`, gives shadows to the nearest `shadow_beams`.
-func rank() -> void:
-	if _native != null:
-		var counts: Vector2i = _native.call(&"rank", _viewer, config.remote_range, config.remote_beams, config.shadow_beams if config.local_shadows() else 0)  # perf-lint: allow dynamic_call optional native class
-		_drawn_count = counts.x
-		_shadow_count = counts.y
 
 
 func describe() -> Dictionary:

@@ -1,5 +1,5 @@
 class_name GSFlashlight
-extends Node
+extends GSSimFlashlightNode
 
 ## One player's flashlight: the on/off state, the battery and the local beam.
 ##
@@ -72,29 +72,6 @@ func refresh() -> void:
 		GSFlashlightBeam.style(beam, config, config.local_shadows())
 
 
-## Flips the light. Returns whether anything was done.
-func toggle() -> bool:
-	return request(not on)
-
-
-## Asks for [param want]. Refused when not allowed, or a dead battery. Non-authoritative: shown at once and emitted for the server.
-func request(want: bool) -> bool:
-	if not allowed or not config.enabled or want == on:
-		return false
-	if want and not GSFlashlightRules.can_light(config, charge):
-		return false
-	if not authoritative:
-		switch_requested.emit(want)
-	_apply(want, true)
-	return true
-
-
-## The server's state, applied without a click: the player already heard their own.
-func apply_state(state: Dictionary) -> void:
-	charge = float(state.get("charge", charge))
-	_apply(bool(state.get("on", on)), false)
-
-
 ## What to replicate.
 func state() -> Dictionary:
 	return {"on": on, "charge": snappedf(charge, 0.01)}
@@ -118,22 +95,6 @@ func _join_walk() -> void:
 		_walk = GSNativeHooks.make(&"GSSimFlashlightWalk", "a flashlight's battery does not drain or flicker")
 	if _walk != null:
 		_walk.add(self)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if handle_input and InputMap.has_action(action) and event.is_action_pressed(action):
-		toggle()
-
-
-func _apply(next: bool, click: bool) -> void:
-	if next == on:
-		return
-	on = next
-	if beam != null:
-		beam.visible = on
-	if click:
-		_click(on)
-	toggled.emit(on)
 
 
 func _click(now_on: bool) -> void:
