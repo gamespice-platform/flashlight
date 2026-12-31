@@ -26,16 +26,3 @@ static func start_on(cfg: GSFlashlightConfig, map_id: String, ambient: float, mo
 		GSFlashlightConfig.START_DARK:
 			return is_dark(cfg, ambient, mood)
 	return false
-
-
-## One step of the battery: the new charge, draining while [param on], recharging while off.
-static func step_charge(cfg: GSFlashlightConfig, charge: float, on: bool, delta: float) -> float:
-	if not cfg.battery:
-		return 1.0
-	var rate := (-1.0 / cfg.battery_seconds) if on else (1.0 / cfg.recharge_seconds)
-	return clampf(charge + rate * delta, 0.0, 1.0)
-
-
-## Whether a light at [param charge] may be switched on.
-static func can_light(cfg: GSFlashlightConfig, charge: float) -> bool:
-	return cfg.enabled and (not cfg.battery or charge >= maxf(cfg.restart_charge, 0.0001))

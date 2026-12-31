@@ -37,13 +37,6 @@ func _ready() -> void:
 		_audio = audio.resolve_or_null(self, "flashlight")
 
 
-# Where a player was last placed, by either way of placing them.
-## [method place] for many beams in one call, by [method beam_ids].
-func place_beams(ids: PackedInt64Array, origins: PackedVector3Array, directions: PackedVector3Array) -> void:
-	if _native != null:
-		_native.call(&"place_many", ids, origins, directions)  # perf-lint: allow dynamic_call optional native class
-
-
 ## Re-applies the config to every beam.
 func refresh() -> void:
 	for beam: SpotLight3D in _beams.values():

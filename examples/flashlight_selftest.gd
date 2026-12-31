@@ -143,8 +143,10 @@ func _battery() -> void:
 	fl.charge = 0.05
 	fl.advance(0.01)
 	_check(fl.beam.light_energy < fl.config.energy * fl.energy_scale, "a weak battery flickers")
-	var c := GSFlashlightConfig.new()
-	_check(GSFlashlightRules.step_charge(c, 1.0, true, 100.0) == 1.0, "no battery never drains")
+	fl.charge = 1.0
+	fl.config.battery = false
+	fl.advance(100.0)
+	_check(fl.charge == 1.0, "no battery never drains")
 	_sections += 1
 
 
