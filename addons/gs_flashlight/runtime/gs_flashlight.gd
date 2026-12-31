@@ -97,12 +97,6 @@ func _join_walk() -> void:
 		_walk.add(self)
 
 
-func _click(now_on: bool) -> void:
-	clicked.emit(now_on)
-	var at := beam.global_position if beam != null and beam.is_inside_tree() else Vector3.ZERO
-	GSFlashlightClick.play(_audio, config, now_on, at)
-
-
 func _ensure_action() -> void:
 	if InputMap.has_action(action):
 		return

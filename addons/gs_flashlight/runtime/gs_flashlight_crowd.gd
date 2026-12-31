@@ -37,73 +37,11 @@ func _ready() -> void:
 		_audio = audio.resolve_or_null(self, "flashlight")
 
 
-## Who is lit. A player never seen is created on first call. A change in a player already known clicks at their last placed origin; the first sighting is silent, so joining a server does not click for everyone.
-func set_lit(key: Variant, lit: bool) -> void:
-	if _lit.has(key) and bool(_lit[key]) != lit:
-		GSFlashlightClick.play(_audio, config, lit, _origin_of(key))
-	_lit[key] = lit
-	if _ids.has(key):
-		_native.call(&"set_lit", _ids[key], lit)  # perf-lint: allow dynamic_call optional native class
-	if lit and not _beams.has(key):
-		var beam := GSFlashlightBeam.make(config, false, config.remote_energy_scale)
-		beam.visible = false
-		add_child(beam)
-		_beams[key] = beam
-		if _native != null:
-			_ids[key] = _native.call(&"add", beam, true, _origins.has(key), _origins.get(key, Vector3.ZERO))  # perf-lint: allow dynamic_call optional native class
-		_left = 0.0
-
-
 # Where a player was last placed, by either way of placing them.
-func _origin_of(key: Variant) -> Vector3:
-	var origin: Vector3 = _origins.get(key, Vector3.ZERO)
-	if _ids.has(key):
-		origin = _native.call(&"origin_of", _ids[key], origin)  # perf-lint: allow dynamic_call optional native class
-	return origin
-
-
-## Places [param key]'s beam at [param origin] pointing along [param direction].
-## A still beam (same origin and direction as the last call) costs no transform write. For many players use [method place_beams].
-func place(key: Variant, origin: Vector3, direction: Vector3) -> void:
-	_origins[key] = origin
-	if _ids.has(key):
-		_native.call(&"place", _ids[key], origin, direction)  # perf-lint: allow dynamic_call optional native class
-
-
-## The native id of each of [param keys]' beams, for [method place_beams]; empty when a subclass overrides [method place], which is then called per player.
-## An id stays good until its player is removed. Every key must have been lit once.
-func beam_ids(keys: Array) -> PackedInt64Array:  # perf-lint: allow untyped_array keys are the game's own type
-	var ids := PackedInt64Array()
-	if _native != null and not _places_itself:
-		for key: Variant in keys:
-			ids.append(int(_ids.get(key, 0)))
-	return ids
-
-
 ## [method place] for many beams in one call, by [method beam_ids].
 func place_beams(ids: PackedInt64Array, origins: PackedVector3Array, directions: PackedVector3Array) -> void:
 	if _native != null:
 		_native.call(&"place_many", ids, origins, directions)  # perf-lint: allow dynamic_call optional native class
-
-
-## Forgets a player who left.
-func remove(key: Variant) -> void:
-	var beam: SpotLight3D = _beams.get(key, null)
-	if beam != null:
-		beam.queue_free()
-	if _ids.has(key):
-		_native.call(&"remove", _ids[key])  # perf-lint: allow dynamic_call optional native class
-		_ids.erase(key)
-	_beams.erase(key)
-	_lit.erase(key)
-	_origins.erase(key)
-
-
-## Forgets every player not in [param keys].
-func retain(keys: Array) -> void:
-	for key: Variant in _beams.keys():
-		if not keys.has(key):
-			remove(key)
 
 
 ## Re-applies the config to every beam.
