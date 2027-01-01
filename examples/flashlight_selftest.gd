@@ -233,7 +233,7 @@ func _crowd() -> void:
 	crowd.set_lit(500, false)
 	crowd.place(500, Vector3(0, 1.5, 0), Vector3.FORWARD)
 	crowd.set_viewer(Vector3.ZERO)
-	crowd.rank()
+	crowd.call(&"rank")
 	var d := crowd.describe()
 	_check(d["tracked"] == 120, "an unlit player costs no light", str(d))
 	_check(d["drawn"] == 5, "only remote_beams are drawn of 120", str(d))
@@ -247,12 +247,12 @@ func _crowd() -> void:
 	_check(shown == 5 and shadow_lights == 2, "and the lights agree with the count", "%d %d" % [shown, shadow_lights])
 	_check(crowd.get_child(0).visible and crowd.get_child(0).shadow_enabled, "the nearest one casts a shadow")
 	crowd.set_viewer(Vector3(1000, 0, 0))
-	crowd.rank()
+	crowd.call(&"rank")
 	_check(crowd.describe()["drawn"] == 0, "beams past remote_range are not drawn")
 	crowd.set_viewer(Vector3.ZERO)
 	c.shadows_on_web = false
 	if GSPlatform.is_web():
-		crowd.rank()
+		crowd.call(&"rank")
 		_check(crowd.describe()["shadowed"] == 0, "no shadows on the web by default")
 	else:
 		_check(true, "(platform is not web; web rule covered by local_shadows)")
@@ -261,7 +261,7 @@ func _crowd() -> void:
 	crowd.set_lit(0, true)
 	crowd.remove(0)
 	crowd.set_lit(1, true)
-	crowd.rank()
+	crowd.call(&"rank")
 	_check(crowd.describe()["tracked"] == 3, "a player removed is forgotten")
 	_sections += 1
 
@@ -281,7 +281,7 @@ func _overridden_crowd() -> void:
 	add_child(crowd)
 	crowd.set_lit(1, true)
 	crowd.place(1, Vector3.ONE, Vector3.FORWARD)
-	crowd.rank()
+	crowd.call(&"rank")
 	_check(crowd.ranked > 0 and crowd.beam_ids([1]).size() == 1, "an overridden rank runs, and the beams are still placed in one call", str(crowd.ranked))
 	crowd.free()
 	_sections += 1
@@ -313,7 +313,7 @@ func _native_crowd() -> void:
 			near.append(Vector2(viewer.distance_to(at), i))
 	crowd.remove(7)
 	crowd.set_viewer(viewer)
-	crowd.rank()
+	crowd.call(&"rank")
 	near.sort()
 	var off := 0
 	for key: Variant in crowd._beams:

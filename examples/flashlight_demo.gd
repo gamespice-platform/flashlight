@@ -42,7 +42,7 @@ func _ready() -> void:
 		add_child(body)
 		crowd.set_lit(i, true)
 		crowd.place(i, at, Vector3(0.6 - i * 0.6, -0.1, -1.0))
-	crowd.rank()
+	crowd.call(&"rank")
 
 	var shot := _arg("--shot")
 	if shot != "":
