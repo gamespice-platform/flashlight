@@ -323,7 +323,7 @@ func _native_crowd() -> void:
 	_check(crowd._native != null and off == 0, "the nearest beams are the ones drawn", "%d differ" % off)
 	var ids := crowd.beam_ids([4, 6])
 	crowd.place_beams(ids, PackedVector3Array([Vector3(1, 2, 3), Vector3(4, 5, 6)]), PackedVector3Array([Vector3.LEFT, Vector3.RIGHT]))
-	var moved: bool = ids.size() == 2 and crowd._beams[6].global_position == Vector3(4, 5, 6) and crowd._native.origin_of(int(crowd._ids[4]), Vector3.INF) == Vector3(1, 2, 3)
+	var moved: bool = ids.size() == 2 and crowd._beams[6].global_position == Vector3(4, 5, 6) and crowd._native.origin_of(int(crowd._ids.get(4, 0)), Vector3.INF) == Vector3(1, 2, 3)
 	_check(moved, "many beams are placed in one call")
 	crowd.queue_free()
 	_sections += 1
