@@ -270,7 +270,6 @@ class CountedCrowd extends GSFlashlightCrowd:
 	var ranked := 0
 
 	@warning_ignore("native_method_override")
-	@warning_ignore("native_method_override")
 	func rank() -> void:
 		ranked += 1
 		super()
